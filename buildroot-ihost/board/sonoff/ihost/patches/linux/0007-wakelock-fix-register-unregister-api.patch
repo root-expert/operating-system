@@ -1,0 +1,76 @@
+From 8478b3d84733ca4b851dca2bd113aa67e39f94c7 Mon Sep 17 00:00:00 2001
+From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
+Date: Mon, 3 Aug 2026 22:26:38 +0300
+Subject: [PATCH] Fix wakelock registring for new API
+
+wakeup_source_add/wakeup_source_remove were removed and have been replaced
+by wakeup_source_register/wakeup_source_unregister.
+---
+ include/linux/wakelock.h | 26 ++++++++++----------------
+ 1 file changed, 10 insertions(+), 16 deletions(-)
+
+diff --git a/include/linux/wakelock.h b/include/linux/wakelock.h
+index 7b4825ba9521..64d8b937e5bf 100644
+--- a/include/linux/wakelock.h
++++ b/include/linux/wakelock.h
+@@ -30,47 +30,41 @@ enum {
+ };
+ 
+ struct wake_lock {
+-	struct wakeup_source ws;
++	struct wakeup_source *ws;
+ };
+ 
+ static inline void wake_lock_init(struct wake_lock *lock, int type,
+ 				  const char *name)
+ {
+-	struct wakeup_source *ws = &lock->ws;
+-
+-	if (ws) {
+-		memset(ws, 0, sizeof(*ws));
+-		ws->name = name;
+-	}
+-	wakeup_source_add(ws);
++	lock->ws = wakeup_source_register(NULL, name);
+ }
+ 
+ static inline void wake_lock_destroy(struct wake_lock *lock)
+ {
+-	struct wakeup_source *ws = &lock->ws;
+-
+-	wakeup_source_remove(ws);
+-	__pm_relax(ws);
++	if (lock->ws) {
++		wakeup_source_unregister(lock->ws);
++		lock->ws = NULL;
++	}
+ }
+ 
+ static inline void wake_lock(struct wake_lock *lock)
+ {
+-	__pm_stay_awake(&lock->ws);
++	__pm_stay_awake(lock->ws);
+ }
+ 
+ static inline void wake_lock_timeout(struct wake_lock *lock, long timeout)
+ {
+-	__pm_wakeup_event(&lock->ws, jiffies_to_msecs(timeout));
++	__pm_wakeup_event(lock->ws, jiffies_to_msecs(timeout));
+ }
+ 
+ static inline void wake_unlock(struct wake_lock *lock)
+ {
+-	__pm_relax(&lock->ws);
++	__pm_relax(lock->ws);
+ }
+ 
+ static inline int wake_lock_active(struct wake_lock *lock)
+ {
+-	return lock->ws.active;
++	return lock->ws->active;
+ }
+ 
+ #endif
+-- 
+2.43.0
+

@@ -1,0 +1,30 @@
+From ce5d1ab3bc83133f1755837b1c51a0ca23c83c35 Mon Sep 17 00:00:00 2001
+From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
+Date: Mon, 3 Aug 2026 20:29:02 +0300
+Subject: [PATCH] Fix hrtimer call
+
+hrtimer_init has been removed in favor of hrtimer_setup which takes
+the callback function as an argument.
+---
+ drivers/phy/rockchip/phy-rockchip-naneng-usb2.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/phy/rockchip/phy-rockchip-naneng-usb2.c b/drivers/phy/rockchip/phy-rockchip-naneng-usb2.c
+index b436f842fdc0..20fb4d381110 100644
+--- a/drivers/phy/rockchip/phy-rockchip-naneng-usb2.c
++++ b/drivers/phy/rockchip/phy-rockchip-naneng-usb2.c
+@@ -1550,9 +1550,8 @@ static int rockchip_usb2phy_probe(struct platform_device *pdev)
+ 		    of_device_is_compatible(np, "rockchip,rv1126-usb2phy")) {
+ 			rockchip_usb2phy_ops.calibrate =
+ 						rv1126_usb2phy_calibrate;
+-			hrtimer_init(&rphy->wait_timer, CLOCK_MONOTONIC,
+-				     HRTIMER_MODE_REL);
+-			rphy->wait_timer.function = &rv1126_wait_timer_fn;
++			hrtimer_setup(&rphy->wait_timer, &rv1126_wait_timer_fn,
++				     CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 		}
+ 
+ 		phy = devm_phy_create(dev, child_np, &rockchip_usb2phy_ops);
+-- 
+2.43.0
+
