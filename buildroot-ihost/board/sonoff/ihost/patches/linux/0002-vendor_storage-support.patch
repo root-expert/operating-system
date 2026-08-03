@@ -1,8 +1,28 @@
+From 39b7ac0102eaff1063fd3f0cd60c0a18906d1791 Mon Sep 17 00:00:00 2001
+From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
+Date: Mon, 3 Aug 2026 18:06:52 +0300
+Subject: [PATCH] Vendor storage support
+
+---
+ drivers/mmc/core/block.c                      |  10 +
+ drivers/mmc/core/block.h                      |   4 +
+ drivers/mmc/host/Makefile                     |   1 +
+ drivers/mmc/host/rk_sdmmc_ops.c               | 194 ++++++
+ drivers/soc/rockchip/Makefile                 |   2 +
+ drivers/soc/rockchip/rk_vendor_storage.c      |  49 ++
+ drivers/soc/rockchip/sdmmc_vendor_storage.c   | 636 ++++++++++++++++++
+ .../linux/soc/rockchip/rk_vendor_storage.h    |  34 +
+ 8 files changed, 930 insertions(+)
+ create mode 100644 drivers/mmc/host/rk_sdmmc_ops.c
+ create mode 100644 drivers/soc/rockchip/rk_vendor_storage.c
+ create mode 100644 drivers/soc/rockchip/sdmmc_vendor_storage.c
+ create mode 100644 include/linux/soc/rockchip/rk_vendor_storage.h
+
 diff --git a/drivers/mmc/core/block.c b/drivers/mmc/core/block.c
-index ef06a4d5d65b..a9f9d074bbc1 100644
+index 6113bb927946..a54632d15e58 100644
 --- a/drivers/mmc/core/block.c
 +++ b/drivers/mmc/core/block.c
-@@ -3235,6 +3235,9 @@ static void mmc_blk_rpmb_add(struct mmc_card *card)
+@@ -3269,6 +3269,9 @@ static void mmc_blk_rpmb_add(struct mmc_card *card)
  	}
  }
  
@@ -12,7 +32,7 @@ index ef06a4d5d65b..a9f9d074bbc1 100644
  static int mmc_blk_probe(struct mmc_card *card)
  {
  	struct mmc_blk_data *md;
-@@ -3265,6 +3268,10 @@ static int mmc_blk_probe(struct mmc_card *card)
+@@ -3299,6 +3302,10 @@ static int mmc_blk_probe(struct mmc_card *card)
  	if (ret)
  		goto out;
  
@@ -23,7 +43,7 @@ index ef06a4d5d65b..a9f9d074bbc1 100644
  	/* Add two debugfs entries */
  	mmc_blk_add_debugfs(card, md);
  
-@@ -3297,6 +3304,9 @@ static void mmc_blk_remove(struct mmc_card *card)
+@@ -3331,6 +3338,9 @@ static void mmc_blk_remove(struct mmc_card *card)
  	struct mmc_blk_data *md = dev_get_drvdata(&card->dev);
  
  	mmc_blk_remove_debugfs(card, md);
@@ -47,10 +67,10 @@ index 31153f656f41..de6f5fdd95bc 100644
 +
  #endif
 diff --git a/drivers/mmc/host/Makefile b/drivers/mmc/host/Makefile
-index 3ccffebbe59b..c636aadcc1ca 100644
+index 5057fea8afb6..8ef907510fbc 100644
 --- a/drivers/mmc/host/Makefile
 +++ b/drivers/mmc/host/Makefile
-@@ -55,6 +55,7 @@ obj-$(CONFIG_MMC_DW_HI3798MV200) += dw_mmc-hi3798mv200.o
+@@ -56,6 +56,7 @@ obj-$(CONFIG_MMC_DW_HI3798MV200) += dw_mmc-hi3798mv200.o
  obj-$(CONFIG_MMC_DW_K3)		+= dw_mmc-k3.o
  obj-$(CONFIG_MMC_DW_PCI)	+= dw_mmc-pci.o
  obj-$(CONFIG_MMC_DW_ROCKCHIP)	+= dw_mmc-rockchip.o
@@ -60,7 +80,7 @@ index 3ccffebbe59b..c636aadcc1ca 100644
  obj-$(CONFIG_MMC_JZ4740)	+= jz4740_mmc.o
 diff --git a/drivers/mmc/host/rk_sdmmc_ops.c b/drivers/mmc/host/rk_sdmmc_ops.c
 new file mode 100644
-index 000000000000..f07745d6ec5c
+index 000000000000..0da179a93bb0
 --- /dev/null
 +++ b/drivers/mmc/host/rk_sdmmc_ops.c
 @@ -0,0 +1,194 @@
@@ -121,7 +141,7 @@ index 000000000000..f07745d6ec5c
 +/*
 + * Fill in the mmc_request structure given a set of transfer parameters.
 + */
-+static void rk_emmc_prepare_mrq(struct mmc_request *mrq, struct scatterlist *sg, 
++static void rk_emmc_prepare_mrq(struct mmc_request *mrq, struct scatterlist *sg,
 +		unsigned sg_len, unsigned dev_addr, unsigned blocks, unsigned blksz, int write)
 +{
 +	BUG_ON(!mrq || !mrq->cmd || !mrq->data || !mrq->stop);
@@ -1005,3 +1025,6 @@ index 000000000000..4dfc4573e815
 +bool is_rk_vendor_ready(void);
 +
 +#endif
+-- 
+2.43.0
+
