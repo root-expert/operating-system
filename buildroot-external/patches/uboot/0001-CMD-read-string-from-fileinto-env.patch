@@ -1,9 +1,9 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Pascal Vizeli <pvizeli@syshack.ch>
-Date: Sun, 5 Aug 2018 20:43:03 +0000
+From dfabf471739debe4fe68f2d9f6b964582bb624a1 Mon Sep 17 00:00:00 2001
+From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
+Date: Mon, 3 Aug 2026 23:18:42 +0300
 Subject: [PATCH] CMD: read string from fileinto env
 
-Signed-off-by: Pascal Vizeli <pvizeli@syshack.ch>
+Original author  Pascal Vizeli <pvizeli@syshack.ch>
 ---
  cmd/Kconfig   |  5 +++++
  cmd/Makefile  |  1 +
@@ -12,10 +12,10 @@ Signed-off-by: Pascal Vizeli <pvizeli@syshack.ch>
  create mode 100644 cmd/fileenv.c
 
 diff --git a/cmd/Kconfig b/cmd/Kconfig
-index 322ebe600c5..1908e0e9601 100644
+index df6d71c103f..6cda4909d5d 100644
 --- a/cmd/Kconfig
 +++ b/cmd/Kconfig
-@@ -1927,6 +1927,11 @@ config CMD_XXD
+@@ -1689,6 +1689,11 @@ config CMD_XXD
  	help
  	  Print file as hexdump to standard output
  
@@ -26,19 +26,19 @@ index 322ebe600c5..1908e0e9601 100644
 +
  endmenu
  
- if NET || NET_LWIP
+ menu "Android support commands"
 diff --git a/cmd/Makefile b/cmd/Makefile
-index 4cd13d4fa6e..95b9a883997 100644
+index 9a6790cc170..a521653ff8e 100644
 --- a/cmd/Makefile
 +++ b/cmd/Makefile
-@@ -176,6 +176,7 @@ obj-$(CONFIG_CMD_SHA1SUM) += sha1sum.o
+@@ -164,6 +164,7 @@ obj-$(CONFIG_CMD_SHA1SUM) += sha1sum.o
  obj-$(CONFIG_CMD_SEAMA) += seama.o
  obj-$(CONFIG_CMD_SETEXPR) += setexpr.o
  obj-$(CONFIG_CMD_SETEXPR_FMT) += printf.o
 +obj-$(CONFIG_CMD_FILEENV) += fileenv.o
  obj-$(CONFIG_CMD_SPI) += spi.o
  obj-$(CONFIG_CMD_STRINGS) += strings.o
- obj-$(CONFIG_CMD_SM3SUM) += sm3sum.o
+ obj-$(CONFIG_CMD_SMC) += smccc.o
 diff --git a/cmd/fileenv.c b/cmd/fileenv.c
 new file mode 100644
 index 00000000000..7a259e21352
@@ -92,3 +92,6 @@ index 00000000000..7a259e21352
 +	"<interface> <dev:part> <addr> <filename> <envname>\n"
 +	"    - Read file from fat32 and store it as env."
 +);
+-- 
+2.43.0
+
