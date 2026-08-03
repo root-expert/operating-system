@@ -1,0 +1,24 @@
+From b9cf7af88a6df6cb54b53e4e87350f9507258417 Mon Sep 17 00:00:00 2001
+From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
+Date: Mon, 3 Aug 2026 18:11:26 +0300
+Subject: [PATCH] Sonoff ihost RV1126 enable watchdog
+
+---
+ arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dts | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dts b/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dts
+index 77386a48d81e..a303ea89fd34 100644
+--- a/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dts
++++ b/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dts
+@@ -27,3 +27,7 @@ &cpu2 {
+ &cpu3 {
+ 	cpu-supply = <&vdd_arm>;
+ };
++
++&wdt {
++	status = "okay";
++};
+-- 
+2.43.0
+
