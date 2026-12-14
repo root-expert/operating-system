@@ -45,6 +45,7 @@ full_image_name="${image_name}:${image_tag}"
 # Map HAOS arch to OCI platform arch for skopeo
 case "${arch}" in
 	aarch64) oci_arch="arm64" ;;
+  armv7) oci_arch="arm" ;;
 	*) oci_arch="${arch}" ;;
 esac
 
