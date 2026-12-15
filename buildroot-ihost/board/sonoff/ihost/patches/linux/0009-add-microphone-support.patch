@@ -1,0 +1,42 @@
+From bf8a89d9236350313edf7d8f96cb32a1815b773e Mon Sep 17 00:00:00 2001
+From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
+Date: Tue, 15 Dec 2026 00:16:20 +0200
+Subject: [PATCH] arm: dts: ihost: Add microphone to rk809
+
+Also enable differential mode on codec since according to Sonoff's
+documents the mic is using differential pairs.
+---
+ arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi b/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi
+index a5b4ef12c0bb..95c0ed911da7 100644
+--- a/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi
++++ b/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi
+@@ -44,9 +44,12 @@ rk809-sound {
+ 		simple-audio-card,mclk-fs = <256>;
+ 
+ 		simple-audio-card,widgets =
++			"Microphone", "Mic Jack",
+ 			"Headphone", "Headphones",
+ 			"Speaker", "Speaker";
+ 		simple-audio-card,routing =
++			"MICL", "Mic Jack",
++			"MICR", "Mic Jack",
+ 			"Headphones", "HPOL",
+ 			"Headphones", "HPOR",
+ 			"Speaker", "SPKO";
+@@ -115,6 +118,10 @@ rk809: pmic@20 {
+ 		vcc8-supply = <&vcc3v3_sys>;
+ 		vcc9-supply = <&vcc5v0_sys>;
+ 
++		codec {
++			rockchip,mic-in-differential;
++		};
++
+ 		regulators {
+ 			vdd_npu_vepu: DCDC_REG1 {
+ 				regulator-name = "vdd_npu_vepu";
+-- 
+2.53.0
+
