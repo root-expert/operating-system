@@ -1,4 +1,4 @@
-From 43d0fc49409e2a67c0737c2f1e1591a1bcd57ba1 Mon Sep 17 00:00:00 2001
+From bda4d4c6d1e3568d61f77ef447fc3e0a45c6731a Mon Sep 17 00:00:00 2001
 From: Christos Papageorgiou <christos.papageorgioy@gmail.com>
 Date: Tue, 15 Dec 2026 00:16:20 +0200
 Subject: [PATCH] arm: dts: ihost: Add microphone to rk809
@@ -6,11 +6,11 @@ Subject: [PATCH] arm: dts: ihost: Add microphone to rk809
 Also enable differential mode on codec since according to Sonoff's
 documents the mic is using differential pairs.
 ---
- arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi | 3 +++
- 1 file changed, 3 insertions(+)
+ arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi | 6 ++++++
+ 1 file changed, 6 insertions(+)
 
 diff --git a/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi b/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi
-index a5b4ef12c0bb..0115372f34a8 100644
+index a5b4ef12c0bb..2af9c31e3d5f 100644
 --- a/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi
 +++ b/arch/arm/boot/dts/rockchip/rv1126-sonoff-ihost.dtsi
 @@ -44,9 +44,11 @@ rk809-sound {
@@ -25,14 +25,17 @@ index a5b4ef12c0bb..0115372f34a8 100644
  			"Headphones", "HPOL",
  			"Headphones", "HPOR",
  			"Speaker", "SPKO";
-@@ -104,6 +106,7 @@ rk809: pmic@20 {
- 		rockchip,system-power-controller;
- 		#sound-dai-cells = <0>;
- 		wakeup-source;
-+		rockchip,mic-in-differential;
+@@ -286,6 +288,10 @@ vcc_3v3: SWITCH_REG2 {
+ 			};
+ 		};
  
- 		vcc1-supply = <&vcc5v0_sys>;
- 		vcc2-supply = <&vcc5v0_sys>;
++		codec {
++			rockchip,mic-in-differential;
++		}
++
+ 	};
+ };
+ 
 -- 
 2.53.0
 
